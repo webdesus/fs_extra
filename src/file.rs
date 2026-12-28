@@ -11,6 +11,8 @@ pub struct CopyOptions {
     /// Sets the option true for skip existing files.
     pub skip_exist: bool,
     /// Sets buffer size for copy/move work only with receipt information about process work.
+    /// Must be greater than zero when copying or moving a file with progress.
+    /// A zero buffer returns an error unless an existing destination is skipped.
     pub buffer_size: usize,
 }
 
@@ -46,6 +48,7 @@ impl CopyOptions {
     }
 
     /// Sets buffer size for copy/move work only with receipt information about process work.
+    /// Must be greater than zero when copying or moving a file with progress.
     pub fn buffer_size(mut self, buffer_size: usize) -> Self {
         self.buffer_size = buffer_size;
         self
@@ -192,6 +195,9 @@ where
             let msg = format!("Path \"{}\" exists", msg);
             err!(&msg, ErrorKind::AlreadyExists);
         }
+    }
+    if options.buffer_size == 0 {
+        err!("Buffer size must be greater than zero", ErrorKind::Other);
     }
     let mut file_from = File::open(from)?;
     let mut buf = vec![0; options.buffer_size];
